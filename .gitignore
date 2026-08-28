@@ -33,3 +33,7 @@ vault_setup.sql
 
 .vercel
 .env*
+
+# Supabase CLI local cache (version pins, linked-project info) — regenerated
+# on every CLI run, not meaningful to track.
+supabase/.temp/
