@@ -1,4 +1,52 @@
 {
+  "errors": {
+    "invalidWeight": "Veuillez saisir un poids valide.",
+    "expressWeight": "Le poids du fret express ne peut pas dépasser 50 kg."
+  },
+  "info": {
+    "about": {
+      "title": "À propos d'Afrique-con",
+      "subtitle": "Digitalisation du transport transfrontalier entre le Cameroun et le Nigeria.",
+      "storyTitle": "Notre Histoire",
+      "storyText1": "Afrique-con PLC a été fondée pour résoudre un problème simple mais persistant : déplacer du fret et des personnes entre le Cameroun et le Nigeria était lent, imprévisible et plein de frais cachés. Nous avons créé une plateforme qui met la visibilité en temps réel, les devis instantanés et des prix justes entre les mains de chaque client.",
+      "storyText2": "Aujourd'hui, nous exploitons des itinéraires transfrontaliers reliant les principaux hubs des deux côtés de la frontière, avec une équipe dédiée sur le terrain à Douala, Yaoundé, Lagos et Abuja.",
+      "missionTitle": "Notre Mission",
+      "missionText": "Rendre la logistique et les voyages transfrontaliers entre le Cameroun et le Nigeria aussi simples, transparents et fiables que de réserver un trajet dans votre propre ville.",
+      "whyChooseUs": "Pourquoi Nous Choisir",
+      "reason1Title": "Large Couverture Régionale",
+      "reason1Text": "Des agences et succursales à travers le Cameroun et le Nigeria signifient que votre fret et vos passagers sont accompagnés à chaque étape du trajet.",
+      "reason2Title": "Fiable & Sécurisé",
+      "reason2Text": "Chaque réservation est suivie de bout en bout, avec des mises à jour Telegram en temps réel pour toujours savoir où en est votre envoi ou votre billet.",
+      "reason3Title": "Rapide & Fiable",
+      "reason3Text": "Devis instantanés et options express pour garder vos plans de fret et de voyage dans les délais."
+    },
+    "contact": {
+      "title": "Contactez-nous",
+      "subtitle": "Nous sommes là pour vous aider, tous les jours de la semaine.",
+      "telegramSupport": "Support Telegram",
+      "telegramDesc": "Obtenez des réponses instantanées, le suivi de vos envois et des mises à jour de réservation directement sur Telegram — aucune application à télécharger.",
+      "messageBot": "Écrire à @Afriquecon_bot",
+      "cameroonOffice": "Bureau Cameroun",
+      "nigeriaOffice": "Bureau Nigeria",
+      "emailSupport": "Support par e-mail",
+      "emailAddress": "support@afriquecon.com"
+    },
+    "faq": {
+      "title": "Questions Fréquentes",
+      "subtitle": "Tout ce que vous devez savoir sur l'expédition de fret et la réservation de voyages avec nous.",
+      "cargo": "Expédition de Fret",
+      "q1": "Comment mon devis de fret est-il calculé ?",
+      "a1": "Votre devis dépend de l'itinéraire, du poids et du type de fret sélectionnés. Les équipements lourds entraînent une majoration de 15 %, et les réservations express (dans les 48 heures avant le départ) sont facturées séparément. Vous verrez le détail complet — tarif de base, majorations et réductions éventuelles — avant de confirmer.",
+      "q2": "Comment suivre mon envoi ?",
+      "a2": "Utilisez la page Suivre l'Envoi avec votre référence de réservation, ou écrivez à notre bot Telegram pour des mises à jour en temps réel pendant que votre fret se déplace entre les hubs.",
+      "passenger": "Voyage Passager",
+      "q3": "Comment réserver un siège et quelles réductions sont disponibles ?",
+      "a3": "Recherchez votre itinéraire et votre date sur la page d'accueil, choisissez votre type de billet et finalisez le paiement. Les étudiants et les enfants de moins de 5 ans bénéficient automatiquement d'une réduction ; les bagages supplémentaires au-delà de la franchise gratuite sont facturés au kilogramme.",
+      "payments": "Paiements",
+      "q4": "Comment puis-je payer ma réservation ?",
+      "a4": "Le virement bancaire est actuellement notre méthode de paiement prise en charge. Après la réservation, vous recevrez nos coordonnées bancaires et une référence à indiquer dans votre virement. Notre équipe confirme le paiement manuellement, généralement sous quelques heures."
+    }
+  },
   "bankTransfer": {
     "title": "Détails du virement bancaire",
     "instructions": "Virez le montant exact ci-dessous sur notre compte de la société et indiquez la référence dans le motif du virement. Notre équipe confirmera votre réservation dès réception du paiement — généralement sous quelques heures.",
@@ -275,6 +323,7 @@
     "luggage": "Nombre de bagages total",
     "luggageFree": "2 bagages gratuits. Suppléments pour les bagages supplémentaires.",
     "telegramId": "ID de discussion ou nom d'utilisateur Telegram (optionnel)",
+    "telegramOptional": "Nom d'utilisateur Telegram (optionnel)",
     "telegramHint": "Saisissez votre ID de discussion Telegram numérique ou votre nom d'utilisateur. Démarrez d'abord @Afriquecon_bot.",
     "paymentMethod": "Mode de paiement",
     "payPaystack": "Payer avec Paystack (NGN)",
@@ -286,6 +335,10 @@
     "processing": "Traitement en cours...",
     "notLoggedIn": "Vous n'êtes pas connecté.",
     "loginDetail": "Veuillez vous connecter ou vous inscrire pour finaliser cette réservation.",
+    "tripSummary": "Récapitulatif du voyage",
+    "baseFare": "Tarif de base",
+    "discount": "Réduction",
+    "extraLuggage": "Bagage supplémentaire",
     "bookingInitiated": "Réservation initiée !",
     "returnHome": "Retour à l'accueil",
     "orderSummary": "Récapitulatif de commande",

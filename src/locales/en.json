@@ -1,4 +1,52 @@
 {
+  "errors": {
+    "invalidWeight": "Please enter a valid weight.",
+    "expressWeight": "Express cargo weight cannot exceed 50kg."
+  },
+  "info": {
+    "about": {
+      "title": "About Afrique-con",
+      "subtitle": "Digitalizing cross-border transport between Cameroon and Nigeria.",
+      "storyTitle": "Our Story",
+      "storyText1": "Afrique-con PLC was founded to solve a simple but persistent problem: moving cargo and people between Cameroon and Nigeria was slow, unpredictable, and full of hidden costs. We built a platform that puts real-time visibility, instant quotes, and fair pricing in the hands of every customer.",
+      "storyText2": "Today we run cross-border routes connecting major hubs on both sides of the border, backed by a dedicated team on the ground in Douala, Yaoundé, Lagos, and Abuja.",
+      "missionTitle": "Our Mission",
+      "missionText": "To make cross-border logistics and travel between Cameroon and Nigeria as simple, transparent, and reliable as booking a trip in your own city.",
+      "whyChooseUs": "Why Choose Us",
+      "reason1Title": "Deep Regional Coverage",
+      "reason1Text": "Branches and agencies across Cameroon and Nigeria mean your cargo and passengers are supported at every step of the journey.",
+      "reason2Title": "Trusted & Secure",
+      "reason2Text": "Every booking is tracked end-to-end, with real-time Telegram updates so you always know where your shipment or ticket stands.",
+      "reason3Title": "Fast & Reliable",
+      "reason3Text": "Instant quotes and express options keep your cargo and travel plans on schedule."
+    },
+    "contact": {
+      "title": "Contact Us",
+      "subtitle": "We're here to help, every day of the week.",
+      "telegramSupport": "Telegram Support",
+      "telegramDesc": "Get instant answers, shipment tracking, and booking updates directly in Telegram — no app download required.",
+      "messageBot": "Message @Afriquecon_bot",
+      "cameroonOffice": "Cameroon Office",
+      "nigeriaOffice": "Nigeria Office",
+      "emailSupport": "Email Support",
+      "emailAddress": "support@afriquecon.com"
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "subtitle": "Everything you need to know about shipping cargo and booking travel with us.",
+      "cargo": "Cargo Shipping",
+      "q1": "How is my cargo quote calculated?",
+      "a1": "Your quote is based on the route, weight, and cargo type you select. Heavy equipment carries a 15% surcharge, and express bookings (within 48 hours of departure) are priced separately. You'll see the full breakdown — base rate, surcharges, and any discounts — before you confirm.",
+      "q2": "How do I track my shipment?",
+      "a2": "Use the Track Shipment page with your booking reference, or message our Telegram bot for real-time updates as your cargo moves between hubs.",
+      "passenger": "Passenger Travel",
+      "q3": "How do I book a seat and what discounts are available?",
+      "a3": "Search your route and date on the homepage, choose your ticket type, and complete checkout. Students and children under 5 receive a discount automatically; extra luggage above the free allowance is charged per kilogram.",
+      "payments": "Payments",
+      "q4": "How do I pay for my booking?",
+      "a4": "Bank transfer is currently our supported payment method. After booking, you'll receive our account details and a reference number to include in your transfer. Our team confirms payment manually, usually within a few hours."
+    }
+  },
   "bankTransfer": {
     "title": "Bank Transfer Details",
     "instructions": "Transfer the exact amount below to our company account and include the reference in your transfer description. Our team will confirm your booking once the payment is received — this is usually within a few hours.",
@@ -275,6 +323,7 @@
     "luggage": "Total Luggage Pieces",
     "luggageFree": "2 pieces free. Extras charged.",
     "telegramId": "Telegram Chat ID or Username (Optional - For Updates)",
+    "telegramOptional": "Telegram Username (Optional)",
     "telegramHint": "Enter your numeric Telegram chat ID or username. Start @Afriquecon_bot first to receive updates.",
     "paymentMethod": "Payment Method",
     "payPaystack": "Pay with Paystack (NGN)",
@@ -286,6 +335,10 @@
     "processing": "Processing...",
     "notLoggedIn": "You are not logged in.",
     "loginDetail": "Please log in or register to complete this booking.",
+    "tripSummary": "Trip Summary",
+    "baseFare": "Base Fare",
+    "discount": "Discount",
+    "extraLuggage": "Extra Luggage",
     "bookingInitiated": "Booking Initiated!",
     "returnHome": "Return to Homepage",
     "orderSummary": "Order Summary",
