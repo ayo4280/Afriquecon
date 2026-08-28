@@ -30,3 +30,6 @@ vault_setup.sql
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+.env*
