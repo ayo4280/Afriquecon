@@ -7,6 +7,11 @@
 --   111111111,222222222,333333333
 
 -- 1. Shared fan-out helper: sends one Telegram message per configured admin.
+-- Dropped first because an earlier manually-run draft may have created this
+-- function with different parameter names (e.g. p_timeout_milliseconds),
+-- which CREATE OR REPLACE cannot rename in place.
+DROP FUNCTION IF EXISTS public.notify_telegram_admins(text, text, text, integer);
+
 CREATE OR REPLACE FUNCTION public.notify_telegram_admins(
   p_api_url text,
   p_message text,
