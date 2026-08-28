@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { supabase } from '../lib/supabase';
-import { Package, Bus, LogOut, Loader2, Ticket, ArrowRight, MapPin, Search, CreditCard } from 'lucide-react';
+import { Package, Bus, LogOut, Loader2, Ticket, ArrowRight, MapPin, Search, CreditCard, Landmark } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import BankTransferDetails from '../components/BankTransferDetails';
 
 interface Profile {
   full_name: string;
@@ -25,6 +26,7 @@ interface PassengerTicket {
   total_fcfa: number;
   payment_status: string;
   ticket_status: string;
+  payment_reference: string;
   created_at: string;
 }
 
@@ -38,6 +40,7 @@ interface CargoBooking {
   total_fcfa: number;
   status: string;
   payment_status: string;
+  payment_reference: string;
   created_at: string;
 }
 
@@ -60,6 +63,7 @@ export default function Profile() {
   const [cargoBookings, setCargoBookings] = useState<CargoBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'tickets' | 'cargo'>('tickets');
+  const [expandedPaymentId, setExpandedPaymentId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) { navigate('/login'); return; }
@@ -217,8 +221,22 @@ export default function Profile() {
                           {t('profile.viewETicket')}
                         </Link>
                       )}
+                      {ticket.payment_status === 'pending' && Number(ticket.total_fcfa) > 0 && (
+                        <button
+                          onClick={() => setExpandedPaymentId(expandedPaymentId === ticket.id ? null : ticket.id)}
+                          className="flex items-center gap-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-xl transition-colors"
+                        >
+                          <Landmark className="w-3.5 h-3.5" />
+                          {expandedPaymentId === ticket.id ? t('profile.hideBankDetails') : t('profile.viewBankDetails')}
+                        </button>
+                      )}
                     </div>
                   </div>
+                  {expandedPaymentId === ticket.id && (
+                    <div className="px-5 pb-5">
+                      <BankTransferDetails amountFcfa={Number(ticket.total_fcfa)} reference={ticket.payment_reference} />
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -270,8 +288,22 @@ export default function Profile() {
                           {t('cargoBooking.payApprovedQuote')}
                         </Link>
                       )}
+                      {booking.status !== 'confirmed' && booking.payment_status === 'pending' && Number(booking.total_fcfa) > 0 && (
+                        <button
+                          onClick={() => setExpandedPaymentId(expandedPaymentId === booking.id ? null : booking.id)}
+                          className="flex items-center gap-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-xl transition-colors"
+                        >
+                          <Landmark className="w-3.5 h-3.5" />
+                          {expandedPaymentId === booking.id ? t('profile.hideBankDetails') : t('profile.viewBankDetails')}
+                        </button>
+                      )}
                     </div>
                   </div>
+                  {expandedPaymentId === booking.id && (
+                    <div className="px-5 pb-5">
+                      <BankTransferDetails amountFcfa={Number(booking.total_fcfa)} reference={booking.payment_reference} />
+                    </div>
+                  )}
                 </div>
               ))
             )}

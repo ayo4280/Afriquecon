@@ -252,6 +252,8 @@
     "total": "Total",
     "status": "Status",
     "payment": "Payment",
+    "viewBankDetails": "View Bank Transfer Details",
+    "hideBankDetails": "Hide Bank Transfer Details",
     "date": "Date",
     "noShipments": "No cargo shipments found.",
     "noTickets": "No tickets yet.",

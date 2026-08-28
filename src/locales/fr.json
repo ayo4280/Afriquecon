@@ -252,6 +252,8 @@
     "total": "Total",
     "status": "Statut",
     "payment": "Paiement",
+    "viewBankDetails": "Voir les coordonnées bancaires",
+    "hideBankDetails": "Masquer les coordonnées bancaires",
     "date": "Date",
     "noShipments": "Aucun envoi de fret trouvé.",
     "noTickets": "Aucun billet pour l'instant.",
