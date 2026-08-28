@@ -1,4 +1,15 @@
 {
+  "bankTransfer": {
+    "title": "Bank Transfer Details",
+    "instructions": "Transfer the exact amount below to our company account and include the reference in your transfer description. Our team will confirm your booking once the payment is received — this is usually within a few hours.",
+    "bankNameLabel": "Bank Name",
+    "accountNameLabel": "Account Name",
+    "accountNumberLabel": "Account Number",
+    "swiftLabel": "SWIFT / Sort Code",
+    "amountLabel": "Amount to Transfer",
+    "referenceLabel": "Reference (include this in your transfer)",
+    "pendingNote": "Your booking is reserved and pending payment confirmation."
+  },
   "nav": {
     "shipCargo": "Ship Cargo",
     "bookTravel": "Book Travel",
@@ -222,7 +233,10 @@
     "addressPlaceholder": "Street, City, State",
     "payPaystack": "Pay with Paystack (NGN)",
     "payFlutterwave": "Pay with Flutterwave (FCFA)",
+    "payBankTransfer": "Bank Transfer",
+    "payBankTransferDesc": "Pay directly into our company account. Confirmed by our team once received.",
     "confirmPay": "Confirm & Pay",
+    "confirmBankTransfer": "Reserve & Get Bank Details",
     "processing": "Processing...",
     "notLoggedIn": "You are not logged in.",
     "loginToBook": "Please log in or register to complete this booking.",
@@ -265,7 +279,10 @@
     "paymentMethod": "Payment Method",
     "payPaystack": "Pay with Paystack (NGN)",
     "payFlutterwave": "Pay with Flutterwave (FCFA)",
+    "payBankTransfer": "Bank Transfer",
+    "payBankTransferDesc": "Pay directly into our company account. Confirmed by our team once received.",
     "confirmPay": "Confirm & Pay",
+    "confirmBankTransfer": "Reserve & Get Bank Details",
     "processing": "Processing...",
     "notLoggedIn": "You are not logged in.",
     "loginDetail": "Please log in or register to complete this booking.",

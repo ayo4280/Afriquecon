@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { usePaystackPayment } from 'react-paystack';
 import TermsModal from '../../components/TermsModal';
+import BankTransferDetails from '../../components/BankTransferDetails';
 
 export default function CargoBooking() {
   const { user } = useAuth();
@@ -26,7 +27,9 @@ export default function CargoBooking() {
   const [recipientName, setRecipientName] = useState('');
   const [recipientPhone, setRecipientPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'flutterwave'>('paystack');
+  // Live Paystack/Flutterwave keys are not yet available, so bank transfer is
+  // currently the only selectable method (see the payment-method section below).
+  const [paymentMethod] = useState<'paystack' | 'flutterwave' | 'bank_transfer'>('bank_transfer');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +122,14 @@ export default function CargoBooking() {
         return;
       }
 
+      if (paymentMethod === 'bank_transfer') {
+        // The booking is already saved as pending with the payment reference
+        // attached; an admin confirms payment manually once the transfer is received.
+        setBookingId(newBookingId);
+        setSuccess(true);
+        return;
+      }
+
       const { data: intent, error: intentError } = await supabase.functions.invoke('create-payment-intent', {
         headers: { Authorization: `Bearer ${session.access_token}` },
         body: { provider: paymentMethod, bookingType: 'cargo', reference: paymentReference, bookingId: newBookingId },
@@ -149,7 +160,7 @@ export default function CargoBooking() {
           <p className="text-slate-500 mb-6">
             {quoteResult.totalFCFA === 0
               ? t(quoteResult.isExpress ? 'cargoBooking.approvalRequestedExpress' : 'cargoBooking.approvalRequested')
-              : 'Your payment was submitted and will be confirmed automatically after verification.'}
+              : 'Your shipment is reserved and pending payment confirmation.'}
           </p>
 
           <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 mb-6 text-left space-y-3">
@@ -170,6 +181,12 @@ export default function CargoBooking() {
               <span className="font-bold text-xl text-[#0A1628]">{quoteResult.totalFCFA.toLocaleString()} FCFA</span>
             </div>
           </div>
+
+          {quoteResult.status !== 'PENDING_REVIEW' && quoteResult.totalFCFA > 0 && (
+            <div className="mb-6">
+              <BankTransferDetails amountFcfa={quoteResult.totalFCFA} reference={paymentReference} />
+            </div>
+          )}
 
           <a href="https://t.me/AfriqueCon_Bot" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold py-3 px-4 rounded-xl mb-6 transition-colors shadow-sm">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.223-.548.223l.188-2.85 5.18-4.674c.223-.198-.054-.309-.346-.116l-6.405 4.02-2.766-.86c-.6-.188-.614-.6.126-.89l10.816-4.17c.504-.18.948.112.787.89h-.001z"/></svg>
@@ -316,26 +333,13 @@ export default function CargoBooking() {
                     </div>
                     {t('cargoBooking.paymentMethod')}
                   </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    {[
-                      { value: 'paystack',    label: t('cargoBooking.payPaystack'),    desc: 'Nigeria · NGN', flag: '🇳🇬' },
-                      { value: 'flutterwave', label: t('cargoBooking.payFlutterwave'), desc: 'Cameroon · FCFA', flag: '🇨🇲' },
-                    ].map(({ value, label, desc, flag }) => (
-                      <label
-                        key={value}
-                        className={`relative cursor-pointer flex flex-col gap-1.5 p-4 rounded-2xl border-2 transition-all ${paymentMethod === value ? 'border-amber-400 bg-amber-50' : 'border-slate-200 hover:border-slate-300 bg-white'}`}
-                      >
-                        <input type="radio" name="payment" value={value} checked={paymentMethod === value} onChange={() => setPaymentMethod(value as any)} className="sr-only" />
-                        <span className="text-2xl">{flag}</span>
-                        <span className="font-bold text-slate-900 text-sm">{label}</span>
-                        <span className="text-xs text-slate-500">{desc}</span>
-                        {paymentMethod === value && (
-                          <div className="absolute top-3 right-3 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center">
-                            <CheckCircle className="w-3.5 h-3.5 text-white" />
-                          </div>
-                        )}
-                      </label>
-                    ))}
+                  <div className="relative flex flex-col gap-1.5 p-4 rounded-2xl border-2 border-amber-400 bg-amber-50">
+                    <span className="text-2xl">🏦</span>
+                    <span className="font-bold text-slate-900 text-sm">{t('cargoBooking.payBankTransfer')}</span>
+                    <span className="text-xs text-slate-500">{t('cargoBooking.payBankTransferDesc')}</span>
+                    <div className="absolute top-3 right-3 w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-3.5 h-3.5 text-white" />
+                    </div>
                   </div>
                 </div>
               )}
@@ -368,7 +372,7 @@ export default function CargoBooking() {
                 ) : quoteResult.totalFCFA === 0 ? (
                   <><Truck className="w-5 h-5" /> Submit for Management Approval</>
                 ) : (
-                  <><Truck className="w-5 h-5" /> {t('cargoBooking.confirmPay')} — {quoteResult.totalFCFA.toLocaleString()} FCFA</>
+                  <><Truck className="w-5 h-5" /> {t('cargoBooking.confirmBankTransfer')} — {quoteResult.totalFCFA.toLocaleString()} FCFA</>
                 )}
               </button>
             </form>

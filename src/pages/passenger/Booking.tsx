@@ -8,6 +8,7 @@ import { CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePaystackPayment } from 'react-paystack';
 import TermsModal from '../../components/TermsModal';
+import BankTransferDetails from '../../components/BankTransferDetails';
 
 export default function PassengerBooking() {
   const { user } = useAuth();
@@ -45,7 +46,9 @@ export default function PassengerBooking() {
     setSeatsLoading(false);
   };
 
-  const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'flutterwave'>('paystack');
+  // Live Paystack/Flutterwave keys are not yet available, so bank transfer is
+  // currently the only selectable method (see the payment-method section below).
+  const [paymentMethod] = useState<'paystack' | 'flutterwave' | 'bank_transfer'>('bank_transfer');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isTermsModalOpen, setIsTermsModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -205,9 +208,16 @@ export default function PassengerBooking() {
 
       if (dbError) throw dbError;
 
+      if (paymentMethod === 'bank_transfer') {
+        // Tickets are already saved as pending with the payment reference attached;
+        // an admin confirms payment manually once the transfer is received.
+        setSuccess(true);
+        return;
+      }
+
       // ─── Payment Gateway Trigger ───
       const ticketIds = recordsToInsert.map(t => t.ticket_id);
-      
+
       const onSuccess = async () => {
         setSuccess(true);
       };
@@ -252,8 +262,16 @@ export default function PassengerBooking() {
           <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
           <h2 className="text-2xl font-bold mb-2">{t('passengerBooking.bookingInitiated')}</h2>
           <p className="text-gray-600 mb-6">
-            Your {passengersCount} ticket(s) are reserved. Your payment was submitted and will be confirmed automatically after verification.
+            {paymentMethod === 'bank_transfer'
+              ? `Your ${passengersCount} ticket(s) are reserved and pending payment.`
+              : `Your ${passengersCount} ticket(s) are reserved. Your payment was submitted and will be confirmed automatically after verification.`}
           </p>
+
+          {paymentMethod === 'bank_transfer' && (
+            <div className="mb-6">
+              <BankTransferDetails amountFcfa={totalFCFA} reference={paymentReference} />
+            </div>
+          )}
 
           <a href="https://t.me/AfriqueCon_Bot" target="_blank" rel="noopener noreferrer" className="block w-full bg-[#0088cc] hover:bg-[#0077b5] text-white font-bold py-3 px-4 rounded-xl mb-4 transition-colors flex items-center justify-center gap-2">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.223-.548.223l.188-2.85 5.18-4.674c.223-.198-.054-.309-.346-.116l-6.405 4.02-2.766-.86c-.6-.188-.614-.6.126-.89l10.816-4.17c.504-.18.948.112.787.89h-.001z"/></svg>
@@ -402,16 +420,10 @@ export default function PassengerBooking() {
                 ))}
 
                 <div>
-                  <h3 className="text-lg font-semibold border-b pb-2 mb-4">{t('cargoBooking.paymentMethod')}</h3>
-                  <div className="flex gap-4">
-                    <label className={`flex-1 border p-4 rounded-lg cursor-pointer flex items-center gap-2 transition-colors ${paymentMethod === 'paystack' ? 'border-primary bg-blue-50' : 'border-gray-200 hover:bg-gray-50'}`}>
-                      <input type="radio" name="payment" value="paystack" checked={paymentMethod === 'paystack'} onChange={() => setPaymentMethod('paystack')} className="text-primary" />
-                      <span className="font-semibold">{t('cargoBooking.payPaystack')}</span>
-                    </label>
-                    <label className={`flex-1 border p-4 rounded-lg cursor-pointer flex items-center gap-2 transition-colors ${paymentMethod === 'flutterwave' ? 'border-primary bg-blue-50' : 'border-gray-200 hover:bg-gray-50'}`}>
-                      <input type="radio" name="payment" value="flutterwave" checked={paymentMethod === 'flutterwave'} onChange={() => setPaymentMethod('flutterwave')} className="text-primary" />
-                      <span className="font-semibold">{t('cargoBooking.payFlutterwave')}</span>
-                    </label>
+                  <h3 className="text-lg font-semibold border-b pb-2 mb-4">{t('passengerBooking.paymentMethod')}</h3>
+                  <div className="flex-1 border border-primary bg-blue-50 p-4 rounded-lg flex items-center gap-2">
+                    <span className="font-semibold">{t('passengerBooking.payBankTransfer')}</span>
+                    <span className="text-sm text-gray-500">— {t('passengerBooking.payBankTransferDesc')}</span>
                   </div>
                 </div>
 
@@ -438,7 +450,7 @@ export default function PassengerBooking() {
                   disabled={!user || isSubmitting || !acceptedTerms}
                   className="w-full mt-4 bg-primary text-white py-4 rounded-lg font-bold text-lg hover:bg-blue-600 transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {isSubmitting ? t('cargoBooking.processing') : `${t('passengerBooking.pay')} ${totalFCFA.toLocaleString()} FCFA`}
+                  {isSubmitting ? t('passengerBooking.processing') : `${t('passengerBooking.confirmBankTransfer')} — ${totalFCFA.toLocaleString()} FCFA`}
                 </button>
               </form>
             </div>

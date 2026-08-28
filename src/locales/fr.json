@@ -1,4 +1,15 @@
 {
+  "bankTransfer": {
+    "title": "Détails du virement bancaire",
+    "instructions": "Virez le montant exact ci-dessous sur notre compte de la société et indiquez la référence dans le motif du virement. Notre équipe confirmera votre réservation dès réception du paiement — généralement sous quelques heures.",
+    "bankNameLabel": "Nom de la banque",
+    "accountNameLabel": "Nom du compte",
+    "accountNumberLabel": "Numéro de compte",
+    "swiftLabel": "SWIFT / Code guichet",
+    "amountLabel": "Montant à virer",
+    "referenceLabel": "Référence (à indiquer dans votre virement)",
+    "pendingNote": "Votre réservation est enregistrée et en attente de confirmation du paiement."
+  },
   "nav": {
     "shipCargo": "Expédier du Fret",
     "bookTravel": "Réserver un Voyage",
@@ -222,7 +233,10 @@
     "addressPlaceholder": "Rue, Ville, État",
     "payPaystack": "Payer avec Paystack (NGN)",
     "payFlutterwave": "Payer avec Flutterwave (FCFA)",
+    "payBankTransfer": "Virement bancaire",
+    "payBankTransferDesc": "Payez directement sur notre compte de la société. Confirmé par notre équipe dès réception.",
     "confirmPay": "Confirmer & Payer",
+    "confirmBankTransfer": "Réserver et obtenir les coordonnées bancaires",
     "processing": "Traitement en cours...",
     "notLoggedIn": "Vous n'êtes pas connecté.",
     "loginToBook": "Veuillez vous connecter ou vous inscrire pour finaliser la réservation.",
@@ -265,7 +279,10 @@
     "paymentMethod": "Mode de paiement",
     "payPaystack": "Payer avec Paystack (NGN)",
     "payFlutterwave": "Payer avec Flutterwave (FCFA)",
+    "payBankTransfer": "Virement bancaire",
+    "payBankTransferDesc": "Payez directement sur notre compte de la société. Confirmé par notre équipe dès réception.",
     "confirmPay": "Confirmer & Payer",
+    "confirmBankTransfer": "Réserver et obtenir les coordonnées bancaires",
     "processing": "Traitement en cours...",
     "notLoggedIn": "Vous n'êtes pas connecté.",
     "loginDetail": "Veuillez vous connecter ou vous inscrire pour finaliser cette réservation.",
