@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Loader2, Mail, Lock, Eye, EyeOff, User, Phone, Globe, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,10 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const nextParam = searchParams.get('next');
+  // Only ever navigate to a same-site relative path, never an absolute URL.
+  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +44,7 @@ export default function Register() {
     if (error) { setError(error.message); return; }
     if (data.user) {
       setSuccess(true);
-      setTimeout(() => navigate('/'), 2000);
+      setTimeout(() => navigate(safeNext), 2000);
     }
   };
 
@@ -191,7 +195,7 @@ export default function Register() {
 
           <p className="mt-5 text-center text-sm text-slate-500">
             {t('auth.haveAccount')}{' '}
-            <Link to="/login" className="text-amber-600 font-bold hover:text-amber-500 transition-colors">{t('auth.signIn')}</Link>
+            <Link to={nextParam ? `/login?next=${encodeURIComponent(nextParam)}` : '/login'} className="text-amber-600 font-bold hover:text-amber-500 transition-colors">{t('auth.signIn')}</Link>
           </p>
         </div>
       </div>

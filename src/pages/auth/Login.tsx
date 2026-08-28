@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Loader2, Mail, Lock, Eye, EyeOff, ArrowRight, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const nextParam = searchParams.get('next');
+  // Only ever navigate to a same-site relative path, never an absolute URL.
+  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/';
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +26,7 @@ export default function Login() {
     if (error) {
       setError(error.message);
     } else {
-      navigate('/');
+      navigate(safeNext);
     }
   };
 
@@ -153,7 +157,7 @@ export default function Login() {
 
           <p className="mt-6 text-center text-sm text-slate-500">
             {t('auth.noAccount')}{' '}
-            <Link to="/register" className="text-amber-600 font-bold hover:text-amber-500 transition-colors">{t('auth.registerHere')}</Link>
+            <Link to={nextParam ? `/register?next=${encodeURIComponent(nextParam)}` : '/register'} className="text-amber-600 font-bold hover:text-amber-500 transition-colors">{t('auth.registerHere')}</Link>
           </p>
         </div>
       </div>
