@@ -48,7 +48,10 @@ export default function BankTransferDetails({ amountFcfa, reference }: BankTrans
 
       <div className="flex justify-between text-sm bg-white rounded-xl px-4 py-2.5 border border-slate-100 mb-2">
         <span className="text-slate-500">{t('bankTransfer.amountLabel')}</span>
-        <span className="font-bold text-slate-900">{amountFcfa.toLocaleString()} FCFA</span>
+        <span className="text-right">
+          <span className="block font-bold text-slate-900">{amountFcfa.toLocaleString()} FCFA</span>
+          <span className="block text-xs font-semibold text-slate-500">≈ ₦{(amountFcfa * 2.5).toLocaleString()}</span>
+        </span>
       </div>
       <div className="flex justify-between items-center text-sm bg-amber-50 rounded-xl px-4 py-2.5 border border-amber-200">
         <span className="text-amber-800 font-medium">{t('bankTransfer.referenceLabel')}</span>
