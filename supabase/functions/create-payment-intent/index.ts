@@ -1,6 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
+// Prefer the new Supabase secret key. The legacy key is only a fallback while migrating.
+function supabaseSecretKey(): string {
+  try {
+    const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}")["default"];
+    if (key) return key;
+  } catch {
+    // Fall through to the legacy key.
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
 const allowedOrigins = new Set([
   "https://afriquecon.vercel.app",
   "https://afriquecon.com",
@@ -9,7 +20,7 @@ const allowedOrigins = new Set([
 ]);
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const serviceRoleKey = supabaseSecretKey();
 const admin = createClient(supabaseUrl, serviceRoleKey);
 
 function responseHeaders(req: Request) {

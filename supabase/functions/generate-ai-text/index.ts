@@ -1,6 +1,21 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
+// Prefer the new Supabase secret key. The legacy key is only a fallback while migrating.
+function supabaseSecretKey(): string {
+  try {
+    const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}")["default"];
+    if (key) {
+      console.log("Supabase key in use: new secret key");
+      return key;
+    }
+  } catch {
+    // Fall through to the legacy key.
+  }
+  console.warn("Supabase key in use: LEGACY key");
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
 const allowedOrigins = new Set([
   "https://afriquecon.vercel.app",
   "https://afriquecon.com",
@@ -11,7 +26,7 @@ const allowedOrigins = new Set([
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL") ?? "",
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  supabaseSecretKey(),
 );
 
 function headersFor(req: Request) {
@@ -37,6 +52,21 @@ async function hashClientKey(req: Request) {
   return Array.from(new Uint8Array(digest)).map((value) => value.toString(16).padStart(2, "0")).join("");
 }
 
+// Stop waiting for a slow provider and move on to the next one.
+const GEMINI_TIMEOUT_MS = 12_000;
+const OPENROUTER_TIMEOUT_MS = 15_000;
+
+// Providers may return a string or a list of parts. Always give the website plain text.
+function toText(content: unknown): string {
+  if (typeof content === "string") return content.trim();
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter((part) => part && !part.thought && typeof part.text === "string")
+    .map((part) => part.text)
+    .join("")
+    .trim();
+}
+
 async function callGemini(apiKey: string, model: string, prompt: string) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const response = await fetch(endpoint, {
@@ -45,11 +75,15 @@ async function callGemini(apiKey: string, model: string, prompt: string) {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey,
     },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { thinkingConfig: { thinkingLevel: "low" } },
+    }),
+    signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error("Gemini request failed");
+  if (!response.ok) throw new Error(`Gemini request failed with status ${response.status}`);
   const data = await response.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  return toText(data?.candidates?.[0]?.content?.parts);
 }
 
 async function callOpenRouter(apiKey: string, prompt: string) {
@@ -62,10 +96,11 @@ async function callOpenRouter(apiKey: string, prompt: string) {
       "X-Title": "Afrique-con PLC",
     },
     body: JSON.stringify({ model: "openrouter/auto", messages: [{ role: "user", content: prompt }] }),
+    signal: AbortSignal.timeout(OPENROUTER_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error("OpenRouter request failed");
+  if (!response.ok) throw new Error(`OpenRouter request failed with status ${response.status}`);
   const data = await response.json();
-  return data?.choices?.[0]?.message?.content || "";
+  return toText(data?.choices?.[0]?.message?.content);
 }
 
 serve(async (req) => {
@@ -100,12 +135,14 @@ serve(async (req) => {
     });
 
   const providers = [
-    { key: Deno.env.get("GEMINI_3_5_FLASH_KEY"), model: "gemini-3.5-flash" },
     { key: Deno.env.get("GEMINI_3_FLASH_KEY"), model: "gemini-3-flash-preview" },
+    { key: Deno.env.get("GEMINI_3_5_FLASH_KEY"), model: "gemini-3.5-flash" },
   ].filter((provider): provider is { key: string; model: string } => Boolean(provider.key));
   for (const provider of providers) {
     try {
+      const started = Date.now();
       const text = await callGemini(provider.key, provider.model, prompt);
+      console.log(`Gemini ${provider.model} answered in ${Date.now() - started} ms`);
       if (text) return json(req, { text, provider: "Gemini" }, 200);
     } catch (error) { console.warn(`Gemini ${provider.model} provider failed`, error); }
     }
@@ -113,6 +150,7 @@ serve(async (req) => {
     const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
     if (openRouterKey) {
       const text = await callOpenRouter(openRouterKey, prompt);
+      if (!text) throw new Error("OpenRouter returned an empty answer");
       return json(req, { text, provider: "OpenRouter" }, 200);
     }
     return json(req, { error: "AI providers are not configured" }, 503);

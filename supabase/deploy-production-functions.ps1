@@ -1,5 +1,6 @@
 param(
-  [string]$ProjectRef = "hniimfwovqqjfdwoixae"
+  [string]$ProjectRef = "hniimfwovqqjfdwoixae",
+  [string]$Only = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -16,7 +17,7 @@ finally {
 }
 
 try {
-  if ($env:SUPABASE_ACCESS_TOKEN -notmatch '^sbp_[A-Za-z0-9]{40}$') {
+  if ($env:SUPABASE_ACCESS_TOKEN -notmatch '^sbp_[A-Za-z0-9_-]{20,}$') {
     throw "Invalid token format. Paste only the complete Supabase access token beginning with sbp_."
   }
 
@@ -29,19 +30,25 @@ try {
       "create-payment-intent",
       "generate-ai-text",
       "notify-large-cargo-approval",
+      "payment-webhook",
       "verify-ticket",
       "telegram-webhook"
     )
 
+    if ($Only) {
+      if ($functions -notcontains $Only) { throw "Unknown function: $Only" }
+      $functions = @($Only)
+    }
+
     foreach ($function in $functions) {
       Write-Host "Deploying $function..." -ForegroundColor Cyan
-      npx.cmd supabase functions deploy $function --no-verify-jwt --project-ref $ProjectRef
+      npx.cmd --yes supabase@latest functions deploy $function --no-verify-jwt --project-ref $ProjectRef
       if ($LASTEXITCODE -ne 0) {
         throw "Deployment failed for $function."
       }
     }
 
-    Write-Host "All production functions deployed successfully." -ForegroundColor Green
+    Write-Host "Deployed successfully: $($functions -join ', ')" -ForegroundColor Green
   }
   finally {
     Pop-Location
